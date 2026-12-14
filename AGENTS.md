@@ -10,4 +10,4 @@
 8. Mỗi thẻ lịch có tiêu đề cuộc họp, tên phòng, ngày, giờ bắt đầu và giờ kết thúc. Nhãn “Đã đặt” có nền xanh nhạt và nhãn “Đã hủy” có nền xám nhạt.
 9. Chỉ thẻ “Đã đặt” có nút “Hủy lịch” viền đỏ. Bấm nút phải hiện câu hỏi xác nhận bằng tiếng Việt. Nếu người dùng từ chối, thẻ vẫn ở trạng thái “Đã đặt”.
 10. Sau khi xác nhận hủy, giữ thẻ trong “Lịch của tôi” với trạng thái “Đã hủy”, kể cả sau khi tải lại. Khoảng giờ vừa hủy được giải phóng trên màn “Phòng họp”.
-11. Thông báo thành công, lỗi đặt trùng giờ và xác nhận hủy đều viết bằng tiếng Việt.
+11. Thông báo thành công, lỗi đặt trùng giờ và xác nhận hủy đều viết bằng tiếng Việt. Nếu bấm “Đặt phòng” khi bỏ trống “Nội dung”, hiện “Vui lòng nhập nội dung cuộc họp.”. Khi người dùng nhập nội dung, xóa lỗi để có thể gửi lại biểu mẫu.

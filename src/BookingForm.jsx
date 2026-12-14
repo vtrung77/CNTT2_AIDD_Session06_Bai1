@@ -25,7 +25,11 @@ export default function BookingForm({selection}) {
   return (
     <form onSubmit={submit}>
       <label>Phòng <select {...field('roomId')}>{rooms.map((room) => <option key={room.id} value={room.id}>{room.name}</option>)}</select></label>
-      <label>Nội dung <input required {...field('title')} /></label>
+      <label>Nội dung
+        <input required {...field('title')}
+          onInvalid={event => event.currentTarget.setCustomValidity('Vui lòng nhập nội dung cuộc họp.')}
+          onInput={event => event.currentTarget.setCustomValidity('')} />
+      </label>
       <DateField value={form.date} onChange={date => setForm({...form, date})} />
       <label>Từ <input type="time" {...field('startTime')} /></label>
       <label>Đến <input type="time" {...field('endTime')} /></label>
