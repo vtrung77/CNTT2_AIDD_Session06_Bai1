@@ -9,7 +9,23 @@ const send = (response, status, body) => {
 createServer(async (request, response) => {
   const url = new URL(request.url, 'http://localhost');
   if (request.method === 'GET' && url.pathname === '/api/rooms') {
-    return send(response, 200, db.prepare('SELECT * FROM rooms').all());
+    const rooms = db.prepare('SELECT * FROM rooms ORDER BY id').all();
+    const date = url.searchParams.get('date');
+    if (!date) return send(response, 200, rooms);
+    const slots = db.prepare('SELECT room_id, start_time, end_time FROM bookings WHERE date = ? AND cancelled = 0 ORDER BY start_time').all(date);
+    return send(response, 200, rooms.map(room => ({...room, slots: slots.filter(slot => slot.room_id === room.id)})));
+  }
+  if (request.method === 'GET' && url.pathname === '/api/bookings/mine') {
+    return send(response, 200, db.prepare(`
+      SELECT b.id, b.title, b.date, b.start_time, b.end_time, b.cancelled, r.name AS room
+      FROM bookings b JOIN rooms r ON r.id = b.room_id
+      WHERE b.owner = ? ORDER BY b.date, b.start_time, b.id
+    `).all('Nam'));
+  }
+  const cancel = url.pathname.match(/^\/api\/bookings\/(\d+)\/cancel$/);
+  if (request.method === 'POST' && cancel) {
+    const result = db.prepare('UPDATE bookings SET cancelled = 1 WHERE id = ? AND owner = ?').run(cancel[1], 'Nam');
+    return result.changes ? send(response, 200, {ok: true}) : send(response, 404, {error: 'Không tìm thấy lịch'});
   }
   if (request.method === 'POST' && url.pathname === '/api/bookings') {
     let raw = '';
@@ -18,8 +34,11 @@ createServer(async (request, response) => {
     if (!roomId || !owner || !title || !date || !startTime || !endTime || endTime <= startTime) {
       return send(response, 400, {error: 'Thông tin chưa hợp lệ'});
     }
+    if (!db.prepare('SELECT id FROM rooms WHERE id = ?').get(roomId)) {
+      return send(response, 400, {error: 'Phòng không tồn tại'});
+    }
     const clash = db
-      .prepare('SELECT id FROM bookings WHERE room_id = ? AND date = ? AND start_time < ? AND end_time > ?')
+      .prepare('SELECT id FROM bookings WHERE room_id = ? AND date = ? AND cancelled = 0 AND start_time < ? AND end_time > ?')
       .get(roomId, date, endTime, startTime);
     if (clash) return send(response, 409, {error: 'Phòng đã có người đặt trong giờ này'});
     db.prepare('INSERT INTO bookings (room_id, owner, title, date, start_time, end_time) VALUES (?, ?, ?, ?, ?, ?)').run(
